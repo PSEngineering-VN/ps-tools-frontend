@@ -12,6 +12,15 @@ services:
     networks:
       - proxy
 
+  cube-dial-plan-troubleshooter:
+    build: ../cube-dial-plan-troubleshooter
+    container_name: cube-dial-plan-troubleshooter
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    networks:
+      - proxy
+
   # Add one service per web app below as they come online, e.g.:
   #
   # fw-converter:
@@ -19,6 +28,6 @@ services:
   #   container_name: fw-converter
   #   restart: unless-stopped
   #   ports:
-  #     - "8081:80"
+  #     - "8082:80"
   #   networks:
   #     - proxy
