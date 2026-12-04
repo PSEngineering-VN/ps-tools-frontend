@@ -1,8 +1,9 @@
 # Lab Web App Server — Setup
 
-Target: existing Proxmox LXC (currently hosting the project tracker). Goal: Docker +
-Nginx Proxy Manager (NPM) fronting a landing page and, over time, each web app as
-its own compose service.
+Target: dedicated Proxmox LXC. Goal: Docker running a landing page and, over
+time, each web app as its own compose service, each published on its own
+port. An existing nginx instance on another LXC reverse-proxies to these
+ports — no reverse proxy runs on this LXC.
 
 ## 1. LXC prerequisites (do this in Proxmox first, not inside the container)
 
@@ -30,8 +31,11 @@ minimum; some kernels also need:
 lxc.apparmor.profile: unconfined
 ```
 
-(Only add the apparmor line if Docker fails to start after nesting/keyctl —
-try without it first.)
+The apparmor line is required in practice: Docker's default runtime tries to
+set `net.ipv4.ip_unprivileged_port_start` per-container at startup, and
+AppArmor blocks that write even with nesting+keyctl alone. Symptom if it's
+missing: `docker run hello-world` fails with
+`open sysctl net.ipv4.ip_unprivileged_port_start file: ... permission denied`.
 
 Restart the container after editing:
 
@@ -85,23 +89,20 @@ docker compose up -d
 ```
 
 This starts:
-- **Nginx Proxy Manager** — reverse proxy + its own web UI (port 81) for
-  managing proxy hosts and SSL certs without hand-editing nginx config.
-- **frontend** — the branded landing page listing available tools.
+- **frontend** — the branded landing page listing available tools, published
+  on `http://<lxc-ip>:8080`.
 
-First-time NPM login: `http://<lxc-ip>:81`, default `admin@example.com` /
-`changeme` — change both immediately.
-
-In the NPM UI, add a Proxy Host pointing your lab domain/subdomain at the
-`frontend` container (`frontend:80` on the shared `proxy` network). Add
-another Proxy Host per app as each one comes online.
+On your existing nginx LXC, add a reverse-proxy entry for your lab
+domain/subdomain pointing at `http://<this-lxc-ip>:8080`. Add another entry
+per app as each one comes online, on its own port.
 
 ## 5. Adding a new web app later
 
 1. `git clone` the app's repo onto the LXC (sibling directory to this one, or
    wherever you keep app repos).
 2. Add a service block to `docker-compose.yml` here (or give the app its own
-   compose file and just make sure it joins the `proxy` external network).
+   compose file) with a unique published port, e.g. `8081:80`.
 3. `docker compose up -d` to start/refresh.
-4. Add a Proxy Host in NPM pointing at the new container.
+4. Add a reverse-proxy entry on the existing nginx LXC pointing at the new
+   port.
 5. Flip the placeholder card on the landing page to a live link.
