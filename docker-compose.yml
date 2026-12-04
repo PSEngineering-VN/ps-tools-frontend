@@ -1,0 +1,34 @@
+networks:
+  proxy:
+    name: proxy
+
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    volumes:
+      - ./npm_data:/data
+      - ./npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+
+  frontend:
+    build: ./frontend
+    container_name: ps-tools-frontend
+    restart: unless-stopped
+    networks:
+      - proxy
+
+  # Add one service per web app below as they come online, e.g.:
+  #
+  # fw-converter:
+  #   build: ./fw-converter   # or image: from your GitLab registry
+  #   container_name: fw-converter
+  #   restart: unless-stopped
+  #   networks:
+  #     - proxy
