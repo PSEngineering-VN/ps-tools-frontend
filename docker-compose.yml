@@ -21,6 +21,15 @@ services:
     networks:
       - proxy
 
+  buildsheet:
+    build: ../buildsheet
+    container_name: buildsheet
+    restart: unless-stopped
+    ports:
+      - "8082:8000"
+    networks:
+      - proxy
+
   # Add one service per web app below as they come online, e.g.:
   #
   # fw-converter:
@@ -28,6 +37,6 @@ services:
   #   container_name: fw-converter
   #   restart: unless-stopped
   #   ports:
-  #     - "8082:80"
+  #     - "8083:80"
   #   networks:
   #     - proxy
