@@ -2,6 +2,9 @@ networks:
   proxy:
     name: proxy
 
+volumes:
+  syslog-hub-data:
+
 services:
   frontend:
     build: ./frontend
@@ -30,6 +33,17 @@ services:
     networks:
       - proxy
 
+  syslog-hub:
+    build: ../syslog
+    container_name: syslog-hub
+    restart: unless-stopped
+    ports:
+      - "8083:80"
+    volumes:
+      - syslog-hub-data:/data
+    networks:
+      - proxy
+
   # Add one service per web app below as they come online, e.g.:
   #
   # fw-converter:
@@ -37,6 +51,6 @@ services:
   #   container_name: fw-converter
   #   restart: unless-stopped
   #   ports:
-  #     - "8083:80"
+  #     - "8084:80"
   #   networks:
   #     - proxy
