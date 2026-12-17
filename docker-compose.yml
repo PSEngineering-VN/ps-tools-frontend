@@ -44,6 +44,15 @@ services:
     networks:
       - proxy
 
+  network-switch-refresh:
+    build: ../network-switch-refresh
+    container_name: network-switch-refresh
+    restart: unless-stopped
+    ports:
+      - "8084:3000"
+    networks:
+      - proxy
+
   # Add one service per web app below as they come online, e.g.:
   #
   # fw-converter:
@@ -51,6 +60,6 @@ services:
   #   container_name: fw-converter
   #   restart: unless-stopped
   #   ports:
-  #     - "8084:80"
+  #     - "8085:80"
   #   networks:
   #     - proxy
