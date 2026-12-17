@@ -93,3 +93,27 @@ body {
   color: var(--arctic-muted);
   font-size: 0.85rem;
 }
+
+/* Technology tags: RS route/switch, UC collaboration, SEC security,
+   DC data center, WLAN wireless, OPS cross-domain tooling */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0.45rem;
+  margin-right: 0.4rem;
+  border-radius: 3px;
+  color: var(--arctic-bg);
+  vertical-align: middle;
+}
+
+.tag-rs   { background: var(--arctic-primary); }
+.tag-uc   { background: var(--arctic-accent); }
+.tag-sec  { background: var(--arctic-danger); }
+.tag-dc   { background: #a78bfa; }
+.tag-wlan { background: var(--arctic-warning); }
+.tag-ops  { background: var(--arctic-muted); }
+
+.status { vertical-align: middle; }
